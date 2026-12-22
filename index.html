@@ -1,386 +1,1031 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>두근두근 급식실 ❄️</title>
-  <style>
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>두근두근 급식실 ❄️</title>
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: #edf5ff;
-      background: #101a31;
-      font: 16px/1.6 system-ui, sans-serif;
-      color-scheme: dark;
-    }
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap');
 
-    /* 도시는 화면에 고정하고, 급식 카드는 그 위에서 스크롤합니다. */
-    .city, .snow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    .city svg { display: block; width: 100%; height: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Gowun Dodum', sans-serif;
+  color: white;
+  overflow-x: hidden;
+  background: #101b35;
+}
 
-    .city::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, #07102333, transparent 48%, #060c191f);
-    }
+/* =========================
+   겨울밤 도시 배경
+========================= */
 
-    .snow { overflow: hidden; }
+.city-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #10172e 0%,
+    #1d3154 45%,
+    #425875 75%,
+    #65758a 100%
+  );
+}
 
-    .flake {
-      position: absolute;
-      top: -12px;
-      left: var(--x);
-      width: var(--size);
-      height: var(--size);
-      border-radius: 50%;
-      background: #f1f7ff;
-      opacity: var(--opacity);
-      animation: fall var(--time) var(--delay) linear infinite;
-    }
+/* 밤하늘 */
 
-    @keyframes fall {
-      to { transform: translate(var(--drift), calc(100vh + 24px)); }
-    }
+.night-sky {
+  position: absolute;
+  inset: 0 0 35%;
+  background:
+    radial-gradient(
+      ellipse at 75% 15%,
+      #52648b55,
+      transparent 35%
+    );
+}
 
-    @media (prefers-reduced-motion: reduce) {
-      .flake { animation: none; top: var(--y); }
-    }
+/* 별 */
 
-    main {
-      position: relative;
-      width: min(520px, 92%);
-      margin: auto;
-      padding: 40px 0 28px;
-    }
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, white, transparent),
+    radial-gradient(2px 2px at 30% 12%, white, transparent),
+    radial-gradient(2px 2px at 50% 25%, white, transparent),
+    radial-gradient(2px 2px at 75% 18%, white, transparent),
+    radial-gradient(2px 2px at 90% 35%, white, transparent),
+    radial-gradient(2px 2px at 20% 45%, white, transparent);
+  background-size: 300px 220px;
+  animation: twinkle 4s infinite alternate;
+}
 
-    .intro { margin-bottom: 18px; text-align: center; }
-    .tag { color: #c5dcfa; font-size: 12px; letter-spacing: 2px; }
-    h1 { margin: 4px 0; font-size: clamp(28px, 6vw, 42px); }
-    .intro p { margin: 0; color: #dbe7f8; font-size: 14px; }
+@keyframes twinkle {
+  from { opacity: .3; }
+  to { opacity: 1; }
+}
 
-    .card {
-      padding: 17px;
-      margin-bottom: 14px;
-      border: 1px solid #a7c5ee55;
-      border-radius: 18px;
-      background: #101e35ed;
-      box-shadow: 0 8px 28px #070d1d66;
-    }
+/* 달 */
 
-    label { display: block; margin-bottom: 7px; }
+.moon {
+  position: absolute;
+  top: 55px;
+  right: 13%;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #fff2ca;
+  box-shadow:
+    0 0 20px #fff2ca,
+    0 0 55px #fff2ca88;
+}
 
-    input, button {
-      border: 1px solid #6783ab;
-      border-radius: 9px;
-      background: #1d304c;
-      color: inherit;
-      font: inherit;
-    }
+/* 도시 빌딩 */
 
-    input { width: 100%; min-width: 0; padding: 8px 10px; }
+.city-buildings {
+  position: absolute;
+  bottom: 23%;
+  width: 100%;
+  height: 48%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 5px;
+}
 
-    :focus-visible { outline: 2px solid #a9d6ff; outline-offset: 3px; }
+.building {
+  position: relative;
+  width: 19%;
+  flex-shrink: 0;
+  border: 1px solid #415372;
+  background: linear-gradient(
+    90deg,
+    #172943,
+    #354b6b,
+    #172943
+  );
+  box-shadow: 0 0 20px #111c35;
+}
 
-    h2 { margin: 0; font-size: 22px; }
+.b1 { height: 60%; }
+.b2 { height: 82%; }
+.b3 { height: 72%; }
+.b4 { height: 100%; }
+.b5 { height: 55%; }
 
-    #status {
-      margin: 8px 0;
-      color: #c6d8f0;
-      font-size: 14px;
-    }
+.building::before {
+  content: "";
+  position: absolute;
+  inset: 12px 8px;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 12px,
+      #ffd98a 12px 17px,
+      transparent 17px 27px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 16px,
+      #ffe4a0 16px 21px,
+      transparent 21px 31px
+    );
+  opacity: .8;
+}
 
-    #status:empty { display: none; }
+/* 일부 창문 불빛 깜빡임 */
 
-    #menu { display: grid; gap: 7px; margin: 12px 0 0; padding: 0; list-style: none; }
-    #menu:empty { display: none; }
+.building:nth-child(odd)::before {
+  animation: windows 3s infinite alternate;
+}
 
-    #menu li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: #223654;
-      overflow-wrap: anywhere;
-    }
+@keyframes windows {
+  from { opacity: .4; }
+  to { opacity: .95; }
+}
 
-    button {
-      flex-shrink: 0;
-      min-width: 45px;
-      min-height: 40px;
-      cursor: pointer;
-    }
+/* 건물 앞 상점 */
 
-    button:hover, button[aria-pressed="true"] {
-      background: #53334f;
-      color: #ffc1d8;
-    }
+.shop {
+  position: absolute;
+  bottom: 23%;
+  width: 100%;
+  height: 90px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 12px;
+}
 
-    .extra {
-      margin: 12px 0 0;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: #223654;
-      font-size: 14px;
-    }
+.shop-building {
+  width: 85px;
+  height: 85px;
+  background: #283c56;
+  border: 2px solid #60718a;
+  text-align: center;
+  color: #ffe5a4;
+  font-size: 12px;
+  padding-top: 12px;
+  box-shadow: 0 0 15px #ffdb8b44;
+}
 
-    footer { text-align: center; color: #dbe7f8; font-size: 12px; }
-  </style>
+/* 도로 */
+
+.city-road {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 24%;
+  background: linear-gradient(
+    180deg,
+    #374052,
+    #151d2d
+  );
+  border-top: 5px solid #aab4c2;
+}
+
+.road-line {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  border-top: 3px dashed #e5dfc9;
+  opacity: .65;
+}
+
+/* 자동차 */
+
+.car {
+  position: absolute;
+  font-size: 34px;
+  white-space: nowrap;
+  filter: drop-shadow(0 3px 5px #0008);
+}
+
+.car1 {
+  top: 5%;
+  animation: driveRight 13s linear infinite;
+}
+
+.car2 {
+  top: 53%;
+  animation: driveLeft 17s linear infinite;
+}
+
+.car3 {
+  top: 8%;
+  animation: driveRight 20s linear infinite;
+  animation-delay: -8s;
+}
+
+@keyframes driveRight {
+  from { transform: translateX(-100px); }
+  to { transform: translateX(calc(100vw + 100px)); }
+}
+
+@keyframes driveLeft {
+  from { transform: translateX(calc(100vw + 100px)); }
+  to { transform: translateX(-100px); }
+}
+
+/* 자동차 불빛 */
+
+.headlight {
+  position: absolute;
+  width: 45px;
+  height: 5px;
+  background: #ffe7a2;
+  border-radius: 50%;
+  box-shadow: 0 0 12px 5px #ffe7a255;
+}
+
+/* 가로등 */
+
+.street-light {
+  position: absolute;
+  bottom: 23%;
+  width: 5px;
+  height: 120px;
+  background: #202c43;
+  z-index: 1;
+}
+
+.street-light::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -10px;
+  width: 25px;
+  height: 10px;
+  background: #fff0b9;
+  border-radius: 10px;
+  box-shadow: 0 0 25px 12px #ffe9a566;
+}
+
+.light1 { left: 12%; }
+.light2 { right: 13%; }
+
+/* 사람들 */
+
+.people {
+  position: absolute;
+  bottom: 23%;
+  left: 5%;
+  font-size: 26px;
+  white-space: nowrap;
+  animation: walking 14s linear infinite alternate;
+  z-index: 2;
+  filter: drop-shadow(0 2px 3px #0008);
+}
+
+@keyframes walking {
+  from { transform: translateX(0); }
+  to { transform: translateX(70vw); }
+}
+
+/* =========================
+   눈 내리기
+========================= */
+
+#snowContainer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow {
+  position: absolute;
+  top: -20px;
+  color: white;
+  animation: snowfall linear infinite;
+  text-shadow: 0 0 5px white;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate(0, -20px);
+    opacity: 0;
+  }
+  10% { opacity: .9; }
+  90% { opacity: .8; }
+  100% {
+    transform: translate(70px, 110vh);
+    opacity: 0;
+  }
+}
+
+/* =========================
+   급식 페이지
+========================= */
+
+.container {
+  position: relative;
+  z-index: 3;
+  width: min(680px, 92%);
+  margin: auto;
+  padding: 45px 0 50px;
+}
+
+/* 제목 */
+
+.top {
+  margin-bottom: 28px;
+  text-shadow: 0 2px 15px #0008;
+}
+
+.top-label {
+  display: inline-block;
+  padding: 7px 15px;
+  background: #ffffff20;
+  border: 1px solid #ffffff50;
+  border-radius: 30px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #e0eaff;
+}
+
+h1 {
+  font-family: 'Jua', sans-serif;
+  font-size: clamp(34px, 7vw, 46px);
+  margin: 15px 0 8px;
+  color: white;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #d3e0f4;
+  line-height: 1.8;
+}
+
+/* 날짜 선택 */
+
+.date-card {
+  background: #ffffffed;
+  color: #283a5b;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 35px #0003;
+}
+
+.date-title {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+input[type="date"] {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce4f3;
+  border-radius: 11px;
+  background: #f8faff;
+  color: #304469;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+/* 급식 카드 */
+
+.meal-card {
+  background: #fffffff0;
+  color: #293b5a;
+  border-radius: 22px;
+  padding: 25px 22px;
+  box-shadow: 0 15px 40px #0004;
+  backdrop-filter: blur(15px);
+}
+
+.meal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e8edf5;
+}
+
+.meal-heading h2 {
+  margin: 0;
+  font-family: 'Jua', sans-serif;
+  font-size: 23px;
+}
+
+.lunch-badge {
+  background: #edf2ff;
+  color: #5274d9;
+  border-radius: 20px;
+  padding: 7px 13px;
+  font-size: 12px;
+}
+
+.day-message {
+  margin: 17px 0;
+  padding: 14px;
+  border-radius: 13px;
+  background: #f0f4fc;
+  color: #60769c;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* 메뉴 */
+
+#menu {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #edf0f7;
+  border-radius: 12px;
+  transition: .2s;
+}
+
+.menu-item:hover {
+  background: #f3f6ff;
+  transform: translateY(-2px);
+}
+
+.menu-name {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 15px;
+  color: #344664;
+  word-break: keep-all;
+}
+
+.menu-number {
+  color: #9cabc4;
+  font-size: 11px;
+}
+
+.heart-btn {
+  min-width: 66px;
+  padding: 8px 10px;
+  border: 1px solid #e4e8f1;
+  border-radius: 10px;
+  background: white;
+  color: #71809c;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.heart-btn.liked {
+  background: #fff0f3;
+  border-color: #ffcbd5;
+  color: #e64f69;
+}
+
+.heart {
+  font-size: 17px;
+}
+
+/* 칼로리 */
+
+.calorie-card {
+  margin-top: 20px;
+  padding: 18px;
+  background: #f0f4ff;
+  border-radius: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.calorie-title {
+  font-size: 13px;
+  color: #7586a8;
+}
+
+.calorie-value {
+  font-family: 'Jua', sans-serif;
+  font-size: 21px;
+  color: #5274d9;
+}
+
+/* 인기 메뉴 */
+
+.popular {
+  margin-top: 20px;
+  padding: 16px;
+  background: #fff2f5;
+  border-radius: 13px;
+}
+
+.popular-title {
+  font-size: 13px;
+  color: #d4778b;
+}
+
+.popular-name {
+  margin-top: 6px;
+  font-family: 'Jua', sans-serif;
+  color: #c35c7b;
+  font-size: 17px;
+}
+
+.message {
+  padding: 40px 10px;
+  text-align: center;
+  color: #8290a9;
+  white-space: pre-line;
+  line-height: 1.9;
+}
+
+footer {
+  text-align: center;
+  margin-top: 28px;
+  color: #d0ddf0;
+  font-size: 12px;
+  line-height: 2;
+  text-shadow: 0 2px 10px #0008;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media(max-width:480px) {
+  .container {
+    padding-top: 35px;
+  }
+
+  .moon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .meal-card {
+    padding: 19px 14px;
+  }
+
+  .menu-name {
+    font-size: 14px;
+  }
+
+  .building {
+    width: 20%;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
 </head>
+
 <body>
-  <div class="city" aria-hidden="true">
-    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"
-         xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="night" x2="0%" y2="100%">
-          <stop stop-color="#080e22"/>
-          <stop offset="1" stop-color="#445a7a"/>
-        </linearGradient>
-        <linearGradient id="road" x2="0%" y2="100%">
-          <stop stop-color="#28344c"/>
-          <stop offset="1" stop-color="#0a101e"/>
-        </linearGradient>
-        <radialGradient id="glow">
-          <stop stop-color="#ffd895" stop-opacity=".62"/>
-          <stop offset="1" stop-color="#ffd895" stop-opacity="0"/>
-        </radialGradient>
-        <pattern id="windows" width="45" height="45" patternUnits="userSpaceOnUse">
-          <rect x="8" y="9" width="12" height="17" rx="2" fill="#ffcf85"/>
-          <rect x="28" y="9" width="9" height="17" rx="2" fill="#7694ba"/>
-        </pattern>
-      </defs>
 
-      <rect width="1440" height="900" fill="url(#night)"/>
-      <circle cx="985" cy="145" r="90" fill="url(#glow)" opacity=".45"/>
-      <circle cx="985" cy="145" r="36" fill="#fff2d8"/>
+<!-- 도시 배경 -->
 
-      <!-- 멀리 보이는 건물 -->
-      <path fill="#243650" d="M0 550V410H125V350H234V430H320V315H393V402H477V360H559V452H647V397H703V457H793V365H875V431H952V330H1028V408H1140V340H1220V411H1315V375H1440V550Z"/>
+<div class="city-background">
 
-      <!-- 가까운 빌딩과 창문 -->
-      <g fill="#101a2d" stroke="#6c86a6" stroke-width="3">
-        <path d="M0 605V245H185V605Z"/>
-        <path d="M185 601V335H335V601Z"/>
-        <path d="M335 577V413H463V577Z"/>
-        <path d="M1000 577V386H1125V577Z"/>
-        <path d="M1125 605V268H1290V605Z"/>
-        <path d="M1290 617V193H1440V617Z"/>
-      </g>
-      <g fill="url(#windows)" opacity=".78">
-        <rect x="10" y="262" width="165" height="320"/>
-        <rect x="199" y="350" width="122" height="221"/>
-        <rect x="348" y="429" width="102" height="133"/>
-        <rect x="1013" y="403" width="100" height="156"/>
-        <rect x="1140" y="286" width="136" height="296"/>
-        <rect x="1305" y="213" width="135" height="367"/>
-      </g>
-
-      <!-- 쌓인 눈, 도로, 차선 -->
-      <path d="M0 575L704 496H736L1440 575V900H0Z" fill="#a5b9d1"/>
-      <path d="M170 900L704 496H736L1270 900Z" fill="url(#road)"/>
-      <path d="M170 900L704 496M1270 900L736 496" stroke="#d6e5f5" stroke-width="5"/>
-      <path fill="#fce0a1" opacity=".9"
-            d="M714 539H726L728 564H712Z
-               M711 594H729L732 639H708Z
-               M706 684H734L738 751H702Z
-               M698 817H742L747 900H693Z"/>
-
-      <!-- 가로등 -->
-      <g fill="none" stroke="#202c40" stroke-linecap="round">
-        <path d="M320 785V464Q320 443 348 443H395" stroke-width="9"/>
-        <path d="M1120 785V464Q1120 443 1092 443H1045" stroke-width="9"/>
-        <path d="M523 624V453Q523 441 549 441M917 624V453Q917 441 891 441"
-              stroke-width="5"/>
-      </g>
-      <g fill="url(#glow)">
-        <circle cx="395" cy="448" r="76"/>
-        <circle cx="1045" cy="448" r="76"/>
-        <circle cx="549" cy="446" r="39"/>
-        <circle cx="891" cy="446" r="39"/>
-      </g>
-      <g fill="#ffe4ad">
-        <ellipse cx="395" cy="446" rx="15" ry="5"/>
-        <ellipse cx="1045" cy="446" rx="15" ry="5"/>
-        <ellipse cx="549" cy="443" rx="8" ry="3"/>
-        <ellipse cx="891" cy="443" rx="8" ry="3"/>
-      </g>
-    </svg>
+  <div class="night-sky">
+    <div class="moon"></div>
   </div>
 
-  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="city-buildings">
+    <div class="building b1"></div>
+    <div class="building b2"></div>
+    <div class="building b3"></div>
+    <div class="building b4"></div>
+    <div class="building b5"></div>
+  </div>
 
-  <main>
-    <header class="intro">
-      <div class="tag">DANGGOK HIGH SCHOOL</div>
-      <h1>두근두근 급식실</h1>
-      <p>눈 내리는 도시의 밤 ❄️</p>
-    </header>
+  <div class="shop">
+    <div class="shop-building">CAFE<br>☕</div>
+    <div class="shop-building">OPEN<br>24H</div>
+    <div class="shop-building">STORE<br>🏪</div>
+  </div>
 
-    <section class="card">
-      <label for="date">📅 급식 날짜 선택</label>
-      <input type="date" id="date">
-    </section>
+  <div class="street-light light1"></div>
+  <div class="street-light light2"></div>
 
-    <section class="card" aria-labelledby="meal-title">
-      <h2 id="meal-title">🍽 점심 메뉴</h2>
-      <p id="status" role="status"></p>
-      <ul id="menu"></ul>
-      <p id="calorie" class="extra" hidden></p>
-      <p id="favorites" class="extra" hidden></p>
-    </section>
+  <div class="city-road">
+    <div class="road-line"></div>
 
-    <footer>급식 데이터: 나이스 교육정보 개방 포털</footer>
-  </main>
+    <div class="car car1">🚗</div>
+    <div class="car car2">🚕</div>
+    <div class="car car3">🚙</div>
+  </div>
 
-  <script>
-    const snow = document.getElementById('snow');
+  <div class="people">
+    🚶 🧍 🚶‍♀️ 🧍‍♂️ 🚶‍♂️
+  </div>
 
-    for (let i = 0; i < 70; i++) {
-      const flake = document.createElement('span');
-      flake.className = 'flake';
-      flake.style.setProperty('--x', `${Math.random() * 100}%`);
-      flake.style.setProperty('--y', `${Math.random() * 100}%`);
-      flake.style.setProperty('--size', `${2 + Math.random() * 5}px`);
-      flake.style.setProperty('--time', `${8 + Math.random() * 12}s`);
-      flake.style.setProperty('--delay', `${-Math.random() * 20}s`);
-      flake.style.setProperty('--drift', `${Math.random() * 120 - 60}px`);
-      flake.style.setProperty('--opacity', `${0.3 + Math.random() * 0.65}`);
-      snow.append(flake);
+</div>
+
+<div class="stars"></div>
+<div id="snowContainer"></div>
+
+<!-- 급식 페이지 -->
+
+<div class="container">
+
+  <header class="top">
+    <div class="top-label">❄ WINTER CITY NIGHT ❄</div>
+
+    <h1>두근두근 급식실 🌙</h1>
+
+    <div class="subtitle">
+      반짝이는 겨울 도시의 오늘 급식!<br>
+      좋아하는 메뉴에는 하트를 꾹 눌러 주세요. ♡
+    </div>
+  </header>
+
+  <section class="date-card">
+    <div class="date-title">📅 급식 날짜 선택</div>
+    <input type="date" id="date">
+  </section>
+
+  <section class="meal-card">
+
+    <div class="meal-heading">
+      <h2>🍱 오늘의 점심</h2>
+      <span class="lunch-badge">중식</span>
+    </div>
+
+    <div class="day-message" id="dayMessage">
+      오늘도 맛있는 점심시간! ❄️
+    </div>
+
+    <div id="menu" class="message">
+      급식 정보를 불러오는 중입니다.
+    </div>
+
+    <div id="calorie" class="calorie-card" hidden>
+      <div>
+        <div class="calorie-title">TODAY'S ENERGY</div>
+        <div style="font-size:13px;color:#8290a9">
+          오늘의 총 칼로리
+        </div>
+      </div>
+
+      <div class="calorie-value" id="calorieValue"></div>
+    </div>
+
+    <div id="popular" class="popular" hidden>
+      <div class="popular-title">♡ 오늘의 인기 메뉴</div>
+      <div class="popular-name" id="popularName"></div>
+    </div>
+
+  </section>
+
+  <footer>
+    ❄️ 눈 내리는 겨울 도시에서 행복한 하루 보내세요 ❄️
+    <br>
+    DATA : 나이스 교육정보 개방 포털
+    <br>
+    © 두근두근 급식실
+  </footer>
+
+</div>
+
+<script>
+
+/* =========================
+   눈송이 애니메이션
+========================= */
+
+const snowContainer =
+  document.getElementById('snowContainer');
+
+for (let i = 0; i < 75; i++) {
+  const snow = document.createElement('div');
+
+  snow.className = 'snow';
+  snow.textContent = Math.random() > .5 ? '❄' : '·';
+
+  snow.style.left = Math.random() * 100 + 'vw';
+  snow.style.fontSize =
+    (Math.random() * 10 + 6) + 'px';
+
+  snow.style.animationDuration =
+    (Math.random() * 10 + 7) + 's';
+
+  snow.style.animationDelay =
+    (Math.random() * -15) + 's';
+
+  snow.style.opacity =
+    Math.random() * .7 + .2;
+
+  snowContainer.appendChild(snow);
+}
+
+/* =========================
+   나이스 급식 API
+========================= */
+
+const API =
+  'https://open.neis.go.kr/hub/mealServiceDietInfo';
+
+const SCHOOL = {
+  ATPT_OFCDC_SC_CODE: 'B10',
+  SD_SCHUL_CODE: '7010073',
+  MMEAL_SC_CODE: '2'
+};
+
+const dateInput = document.getElementById('date');
+const menuElement = document.getElementById('menu');
+const calorie = document.getElementById('calorie');
+const popular = document.getElementById('popular');
+
+/* 한국 시간 기준 오늘 날짜 */
+
+function getToday() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(new Date());
+}
+
+/* 알레르기 번호 제거 */
+
+function cleanMenu(text) {
+  return text
+    .replace(/<br\s*\/?>/gi, '\n')
+    .split('\n')
+    .map(item =>
+      item.replace(
+        /\s*\(\s*\d+(?:\.\d+)*\s*\)\s*$/,
+        ''
+      ).trim()
+    )
+    .filter(Boolean);
+}
+
+/* 날짜 안내 */
+
+function showDate(date) {
+  const d = new Date(date + 'T12:00:00');
+
+  const week = [
+    '일', '월', '화', '수', '목', '금', '토'
+  ];
+
+  document.getElementById('dayMessage').textContent =
+    `${d.getMonth()+1}월 ${d.getDate()}일 ` +
+    `${week[d.getDay()]}요일 점심입니다. ` +
+    '좋아하는 메뉴에 하트를 눌러 주세요 ♡';
+}
+
+/* 하트 저장 */
+
+function getLikes(date, item) {
+  return Number(
+    localStorage.getItem(
+      `meal-like-${date}-${item}`
+    ) || 0
+  );
+}
+
+function setLike(date, item, value) {
+  localStorage.setItem(
+    `meal-like-${date}-${item}`,
+    value
+  );
+}
+
+/* 메뉴 표시 */
+
+function renderMenu(items, date) {
+  menuElement.className = '';
+  menuElement.replaceChildren();
+
+  items.forEach((item, index) => {
+
+    const row = document.createElement('div');
+    row.className = 'menu-item';
+
+    const name = document.createElement('div');
+    name.className = 'menu-name';
+
+    const number = document.createElement('span');
+    number.className = 'menu-number';
+    number.textContent =
+      String(index + 1).padStart(2, '0');
+
+    const label = document.createElement('span');
+    label.textContent = item;
+
+    name.append(number, label);
+
+    const button = document.createElement('button');
+    button.className = 'heart-btn';
+    button.type = 'button';
+
+    function updateButton() {
+      const count = getLikes(date, item);
+
+      const liked = localStorage.getItem(
+        `meal-liked-${date}-${item}`
+      ) === 'yes';
+
+      button.className =
+        'heart-btn' + (liked ? ' liked' : '');
+
+      button.textContent =
+        `${liked ? '♥' : '♡'} ${count}`;
+
+      button.setAttribute(
+        'aria-label',
+        `${item} 좋아요 ${count}개`
+      );
     }
 
-    const API = 'https://open.neis.go.kr/hub/mealServiceDietInfo';
-    const SCHOOL = {
-      ATPT_OFCDC_SC_CODE: 'B10',
-      SD_SCHUL_CODE: '7010073',
-      MMEAL_SC_CODE: '2'
-    };
+    button.addEventListener('click', () => {
 
-    const dateInput = document.getElementById('date');
-    const status = document.getElementById('status');
-    const menu = document.getElementById('menu');
-    const calorie = document.getElementById('calorie');
-    const favorites = document.getElementById('favorites');
-    let latestRequest = 0;
+      const key = `meal-liked-${date}-${item}`;
 
-    function getToday() {
-      const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Seoul',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).formatToParts(new Date());
-      return ['year', 'month', 'day']
-        .map(type => parts.find(part => part.type === type).value)
-        .join('-');
-    }
+      const liked =
+        localStorage.getItem(key) === 'yes';
 
-    const likeKey = (date, item) => `meal-liked-${date}-${item}`;
-    const isLiked = (date, item) => localStorage.getItem(likeKey(date, item)) === 'yes';
+      let count = getLikes(date, item);
 
-    function showFavorites(items, date) {
-      const liked = items.filter(item => isLiked(date, item));
-      favorites.hidden = liked.length === 0;
-      favorites.textContent = `♡ 내가 하트를 누른 메뉴: ${liked.join(' · ')}`;
-    }
-
-    function renderMenu(items, date) {
-      for (const item of items) {
-        const row = document.createElement('li');
-        const name = document.createElement('span');
-        name.textContent = item;
-
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.setAttribute('aria-label', `${item} 좋아요`);
-
-        function updateButton() {
-          const liked = isLiked(date, item);
-          button.textContent = liked ? '♥' : '♡';
-          button.setAttribute('aria-pressed', String(liked));
-        }
-
-        button.addEventListener('click', () => {
-          const key = likeKey(date, item);
-          if (isLiked(date, item)) localStorage.removeItem(key);
-          else localStorage.setItem(key, 'yes');
-          updateButton();
-          showFavorites(items, date);
-        });
-
-        updateButton();
-        row.append(name, button);
-        menu.append(row);
+      if (liked) {
+        count = Math.max(0, count - 1);
+        localStorage.removeItem(key);
+      } else {
+        count++;
+        localStorage.setItem(key, 'yes');
       }
-      showFavorites(items, date);
+
+      setLike(date, item, count);
+
+      updateButton();
+      updatePopular(items, date);
+    });
+
+    updateButton();
+
+    row.append(name, button);
+    menuElement.appendChild(row);
+
+  });
+}
+
+/* 인기 메뉴 */
+
+function updatePopular(items, date) {
+  let best = '';
+  let max = 0;
+
+  items.forEach(item => {
+    const count = getLikes(date, item);
+
+    if (count > max) {
+      max = count;
+      best = item;
+    }
+  });
+
+  popular.hidden = !best;
+
+  if (best) {
+    document.getElementById('popularName').textContent =
+      `💗 ${best} (${max}표)`;
+  }
+}
+
+/* 급식 조회 */
+
+async function loadMeal(date) {
+
+  calorie.hidden = true;
+  popular.hidden = true;
+
+  menuElement.className = 'message';
+  menuElement.textContent =
+    '❄️ 급식 정보를 불러오는 중이에요...';
+
+  showDate(date);
+
+  const params = new URLSearchParams({
+    Type: 'json',
+    ...SCHOOL,
+    MLSV_YMD: date.replaceAll('-', '')
+  });
+
+  try {
+
+    const response = await fetch(
+      `${API}?${params.toString()}`
+    );
+
+    if (!response.ok) {
+      throw new Error('API 오류');
     }
 
-    async function loadMeal(date) {
-      const request = ++latestRequest;
-      menu.replaceChildren();
-      calorie.hidden = true;
-      favorites.hidden = true;
+    const data = await response.json();
 
-      if (!date) {
-        status.textContent = '날짜를 선택해 주세요.';
-        return;
-      }
+    const rows =
+      data.mealServiceDietInfo?.[1]?.row;
 
-      status.textContent = '급식 정보를 불러오는 중이에요…';
-      const lookup = date.replaceAll('-', '');
-      const params = new URLSearchParams({
-        Type: 'json',
-        ...SCHOOL,
-        MLSV_YMD: lookup
-      });
+    if (!rows || rows.length === 0) {
 
-      try {
-        const response = await fetch(`${API}?${params}`);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
-        if (request !== latestRequest) return;
+      menuElement.className = 'message';
 
-        const code = data.RESULT?.CODE;
-        if (code && code !== 'INFO-200' && code !== 'INFO-000') {
-          throw new Error(`나이스 API 오류: ${code}`);
-        }
+      menuElement.textContent =
+        '❄️ 이날은 등록된 급식이 없어요.\n' +
+        '따뜻하게 쉬면서 다음 급식을 기다려 주세요!';
 
-        const rows = data.mealServiceDietInfo?.find(entry => entry.row)?.row ?? [];
-        const meal = rows.find(row => row.MLSV_YMD === lookup);
-
-        if (!meal) {
-          status.textContent = '이 날짜에는 등록된 급식이 없어요.';
-          return;
-        }
-
-        const items = (meal.DDISH_NM ?? '')
-          .split(/<br\s*\/?>|\r?\n/gi)
-          .map(item => item.replace(/\s*\(\s*\d+(?:\.\d+)*\.?\s*\)\s*$/, '').trim())
-          .filter(Boolean);
-
-        status.textContent = items.length ? '' : '등록된 메뉴가 없어요.';
-        renderMenu(items, date);
-        calorie.textContent = `점심 총열량: ${meal.CAL_INFO || '정보 없음'}`;
-        calorie.hidden = false;
-      } catch (error) {
-        if (request !== latestRequest) return;
-        console.error(error);
-        status.textContent = '급식 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
-      }
+      return;
     }
 
-    dateInput.addEventListener('change', () => loadMeal(dateInput.value));
-    dateInput.value = getToday();
+    const meal = rows.find(
+      row =>
+        row.MLSV_YMD === date.replaceAll('-', '')
+    );
+
+    if (!meal) {
+
+      menuElement.className = 'message';
+
+      menuElement.textContent =
+        '❄️ 이날은 급식이 없습니다.';
+
+      return;
+    }
+
+    const items = cleanMenu(
+      meal.DDISH_NM || ''
+    );
+
+    if (items.length === 0) {
+
+      menuElement.className = 'message';
+      menuElement.textContent =
+        '등록된 메뉴가 없습니다.';
+
+    } else {
+
+      renderMenu(items, date);
+      updatePopular(items, date);
+
+    }
+
+    document.getElementById('calorieValue').textContent =
+      meal.CAL_INFO || '정보 없음';
+
+    calorie.hidden = false;
+
+  } catch (error) {
+
+    console.error('급식 조회 오류:', error);
+
+    menuElement.className = 'message';
+
+    menuElement.textContent =
+      '😥 급식 정보를 불러오지 못했어요.\n' +
+      '인터넷 연결을 확인해 주세요.';
+
+  }
+}
+
+/* 날짜 변경 */
+
+dateInput.addEventListener('change', () => {
+
+  if (dateInput.value) {
     loadMeal(dateInput.value);
-  </script>
+  }
+
+});
+
+/* 처음 실행 */
+
+const today = getToday();
+
+dateInput.value = today;
+
+loadMeal(today);
+
+</script>
+
 </body>
 </html>
